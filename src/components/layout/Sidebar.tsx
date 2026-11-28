@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom'
-import { Package, Tag, Users, LayoutDashboard, LogOut, Settings, X, Sun, Moon, Languages } from 'lucide-react'
+import { Package, Tag, UserRound, Users, LayoutDashboard, LogOut, Settings, X, Sun, Moon, Languages } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAuthStore } from '../../store/authStore'
@@ -34,6 +34,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
     { to: '/products', icon: Package, label: t('nav.products'), roles: ['admin', 'manager', 'viewer'] },
     { to: '/dashboard', icon: LayoutDashboard, label: t('nav.dashboard'), roles: ['admin', 'manager', 'viewer'] },
     { to: '/categories', icon: Tag, label: t('nav.categories'), roles: ['admin', 'manager', 'viewer'] },
+    { to: '/contacts', icon: UserRound, label: t('nav.contacts'), roles: ['admin', 'manager', 'viewer'] },
     { to: '/users', icon: Users, label: t('nav.users'), roles: ['admin'] },
   ] as const
 

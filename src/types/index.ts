@@ -19,6 +19,14 @@ export interface Category {
   updated_at: string
 }
 
+export interface ContactOption {
+  id: string
+  name: string
+  description: string
+  created_at: string
+  updated_at: string
+}
+
 export interface Contact {
   id: string
   product_id: string
@@ -27,12 +35,6 @@ export interface Contact {
   phone?: string
   created_at: string
   updated_at: string
-}
-
-export interface UpsertContactInput {
-  name: string
-  email?: string
-  phone?: string
 }
 
 export interface ProductImage {
@@ -57,6 +59,8 @@ export interface Product {
   images?: ProductImage[]
   category_id?: string
   category?: Category
+  contact_option_id?: string
+  contact_option?: ContactOption
   contact?: Contact
   created_by_id: string
   created_by?: User
@@ -93,6 +97,7 @@ export type ProductStatus = 'reparado' | 'en_progreso' | 'no_reparado'
 export interface ProductFilters {
   search?: string
   category_id?: string
+  contact_option_id?: string
   status?: ProductStatus
   paid?: boolean
   page?: number
@@ -110,6 +115,7 @@ export interface CreateProductInput {
   observations?: string
   price?: number
   category_id?: string
+  contact_option_id?: string
   paid?: boolean
   status?: ProductStatus
 }
@@ -120,6 +126,8 @@ export interface CreateCategoryInput {
   name: string
   description: string
 }
+
+export type CreateContactOptionInput = CreateCategoryInput
 
 export interface CreateUserInput {
   username: string

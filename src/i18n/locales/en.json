@@ -26,6 +26,7 @@
     "products": "Products",
     "dashboard": "Dashboard",
     "categories": "Categories",
+    "contacts": "Contacts",
     "users": "Users",
     "logout": "Sign out",
     "openMenu": "Open menu",
@@ -177,6 +178,22 @@
     "cancel": "Cancel",
     "create": "Create category",
     "update": "Update category"
+  },
+  "contacts": {
+    "title": "Contacts",
+    "subtitle": "Manage the contacts assigned to repairs",
+    "total_one": "{{count}} contact",
+    "total_other": "{{count}} contacts",
+    "new": "New contact",
+    "newShort": "New",
+    "search": "Search contact...",
+    "createTitle": "New Contact",
+    "editTitle": "Edit Contact",
+    "deleteTitle": "Delete contact",
+    "deleteConfirm": "Delete contact \"{{name}}\"? Associated products will not be deleted.",
+    "created": "Contact created",
+    "updated": "Contact updated",
+    "deleted": "Contact deleted"
   },
   "users": {
     "title": "Users",

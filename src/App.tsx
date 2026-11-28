@@ -14,6 +14,7 @@ const DashboardPage = lazy(() => import('./pages/DashboardPage'))
 const ProductsPage = lazy(() => import('./pages/ProductsPage'))
 const ProductDetailPage = lazy(() => import('./pages/ProductDetailPage'))
 const CategoriesPage = lazy(() => import('./pages/CategoriesPage'))
+const ContactsPage = lazy(() => import('./pages/ContactsPage'))
 const UsersPage = lazy(() => import('./pages/UsersPage'))
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'))
 
@@ -64,6 +65,7 @@ function AppRoutes() {
           <Route path="/products" element={<ErrorBoundary><ProductsPage /></ErrorBoundary>} />
           <Route path="/products/:id" element={<ErrorBoundary><ProductDetailPage /></ErrorBoundary>} />
           <Route path="/categories" element={<ErrorBoundary><CategoriesPage /></ErrorBoundary>} />
+          <Route path="/contacts" element={<ErrorBoundary><ContactsPage /></ErrorBoundary>} />
           <Route
             path="/users"
             element={

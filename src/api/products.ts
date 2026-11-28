@@ -13,6 +13,7 @@ export const productsApi = {
     const params = new URLSearchParams()
     if (filters.search) params.set('search', filters.search)
     if (filters.category_id) params.set('category_id', filters.category_id)
+    if (filters.contact_option_id) params.set('contact_option_id', filters.contact_option_id)
     if (filters.status) params.set('status', filters.status)
     if (filters.paid !== undefined) params.set('paid', String(filters.paid))
     if (filters.page) params.set('page', String(filters.page))

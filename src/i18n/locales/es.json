@@ -26,6 +26,7 @@
     "products": "Productos",
     "dashboard": "Panel de control",
     "categories": "Categorías",
+    "contacts": "Contactos",
     "users": "Usuarios",
     "logout": "Cerrar sesión",
     "openMenu": "Abrir menú",
@@ -177,6 +178,22 @@
     "cancel": "Cancelar",
     "create": "Crear categoría",
     "update": "Actualizar categoría"
+  },
+  "contacts": {
+    "title": "Contactos",
+    "subtitle": "Gestiona los contactos que se asignan a las reparaciones",
+    "total_one": "{{count}} contacto",
+    "total_other": "{{count}} contactos",
+    "new": "Nuevo contacto",
+    "newShort": "Nuevo",
+    "search": "Buscar contacto...",
+    "createTitle": "Nuevo Contacto",
+    "editTitle": "Editar Contacto",
+    "deleteTitle": "Eliminar contacto",
+    "deleteConfirm": "¿Eliminar el contacto \"{{name}}\"? Los productos asociados no se eliminarán.",
+    "created": "Contacto creado",
+    "updated": "Contacto actualizado",
+    "deleted": "Contacto eliminado"
   },
   "users": {
     "title": "Usuarios",
