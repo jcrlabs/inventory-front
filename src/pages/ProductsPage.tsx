@@ -5,7 +5,6 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Plus, Search, LayoutGrid, List, Package, X, SlidersHorizontal, ArrowUp, ArrowDown, Tag } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { productsApi } from '../api/products'
-import { contactsApi } from '../api/contacts'
 import { categoriesApi } from '../api/categories'
 import ProductCard from '../components/products/ProductCard'
 import ProductForm from '../components/products/ProductForm'
@@ -16,7 +15,7 @@ import { ProductCardSkeleton } from '../components/common/Skeleton'
 import { usePermissions } from '../hooks/usePermissions'
 import { useDebounce } from '../hooks/useDebounce'
 import { getErrorMessage } from '../api/client'
-import type { Product, CreateProductInput, UpsertContactInput, ProductFilters } from '../types'
+import type { Product, CreateProductInput, ProductFilters } from '../types'
 
 const selectClass = "px-3 py-2 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/25 focus:border-amber-400 transition-colors bg-[var(--bg-input)] text-[var(--text-1)] border border-[var(--border)]"
 
@@ -51,9 +50,8 @@ export default function ProductsPage() {
   })
 
   const createMutation = useMutation({
-    mutationFn: async ({ data, contact, imageFiles }: { data: CreateProductInput; contact?: UpsertContactInput; imageFiles?: File[] }) => {
+    mutationFn: async ({ data, imageFiles }: { data: CreateProductInput; imageFiles?: File[] }) => {
       const created = await productsApi.create(data)
-      if (contact) await contactsApi.upsert(created.id, contact)
       if (imageFiles?.length) {
         for (const file of imageFiles) {
           await productsApi.addImage(created.id, file)
@@ -70,9 +68,8 @@ export default function ProductsPage() {
   })
 
   const updateMutation = useMutation({
-    mutationFn: async ({ id, data, contact, imageFiles }: { id: string; data: CreateProductInput; contact?: UpsertContactInput; imageFiles?: File[] }) => {
+    mutationFn: async ({ id, data, imageFiles }: { id: string; data: CreateProductInput; imageFiles?: File[] }) => {
       const updated = await productsApi.update(id, data)
-      if (contact) await contactsApi.upsert(id, contact)
       if (imageFiles?.length) {
         for (const file of imageFiles) {
           await productsApi.addImage(id, file)
@@ -495,7 +492,7 @@ export default function ProductsPage() {
 
       <Modal isOpen={showCreate} onClose={() => setShowCreate(false)} title={t('products.createTitle')}>
         <ProductForm
-          onSubmit={async (data, contact, imageFiles) => { await createMutation.mutateAsync({ data, contact, imageFiles }) }}
+          onSubmit={async (data, imageFiles) => { await createMutation.mutateAsync({ data, imageFiles }) }}
           onCancel={() => setShowCreate(false)}
           isLoading={createMutation.isPending}
         />
@@ -505,7 +502,7 @@ export default function ProductsPage() {
         {editingProduct && (
           <ProductForm
             product={editingProduct}
-            onSubmit={async (data, contact, imageFiles) => { await updateMutation.mutateAsync({ id: editingProduct.id, data, contact, imageFiles }) }}
+            onSubmit={async (data, imageFiles) => { await updateMutation.mutateAsync({ id: editingProduct.id, data, imageFiles }) }}
             onCancel={() => setEditingProduct(null)}
             isLoading={updateMutation.isPending}
           />

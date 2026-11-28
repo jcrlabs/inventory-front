@@ -2,10 +2,9 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { ArrowLeft, Edit, Trash2, Package, Phone, Mail, UserRound, Clock, CheckCircle2, AlertCircle, Calendar, Tag } from 'lucide-react'
+import { ArrowLeft, Edit, Trash2, Package, UserRound, Clock, CheckCircle2, AlertCircle, Calendar, Tag } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { productsApi } from '../api/products'
-import { contactsApi } from '../api/contacts'
 import ProductForm from '../components/products/ProductForm'
 import ImageUpload from '../components/products/ImageUpload'
 import Modal from '../components/common/Modal'
@@ -13,7 +12,7 @@ import ConfirmDialog from '../components/common/ConfirmDialog'
 import { ProductDetailSkeleton } from '../components/common/Skeleton'
 import { usePermissions } from '../hooks/usePermissions'
 import { getErrorMessage } from '../api/client'
-import type { CreateProductInput, UpsertContactInput } from '../types'
+import type { CreateProductInput } from '../types'
 
 const statusConfig = {
   reparado:    { label: 'Reparado',    Icon: CheckCircle2, colorCls: 'text-emerald-400', bg: 'rgba(16,185,129,0.08)',  border: 'rgba(16,185,129,0.18)' },
@@ -37,9 +36,8 @@ export default function ProductDetailPage() {
   })
 
   const updateMutation = useMutation({
-    mutationFn: async ({ data, contact, imageFiles }: { data: CreateProductInput; contact?: UpsertContactInput; imageFiles?: File[] }) => {
+    mutationFn: async ({ data, imageFiles }: { data: CreateProductInput; imageFiles?: File[] }) => {
       await productsApi.update(id!, data)
-      if (contact) await contactsApi.upsert(id!, contact)
       if (imageFiles?.length) {
         for (const file of imageFiles) {
           await productsApi.addImage(id!, file)
@@ -81,7 +79,7 @@ export default function ProductDetailPage() {
     )
   }
 
-  const contact = product.contact
+  const contact = product.contact_option
   const status = statusConfig[product.status as keyof typeof statusConfig] ?? statusConfig.no_reparado
   const StatusIcon = status.Icon
 
@@ -192,28 +190,13 @@ export default function ProductDetailPage() {
           <div className="bg-zinc-800 rounded-2xl border border-zinc-700/80 shadow-none p-5">
             <h2 className="text-sm font-semibold text-zinc-300 mb-3 flex items-center gap-2">
               <UserRound size={14} className="text-zinc-500" />
-              Contacto del cliente
+              Contacto
             </h2>
             {contact ? (
-              <div className="space-y-2.5">
+              <div className="space-y-1">
                 <p className="font-semibold text-zinc-100">{contact.name}</p>
-                {contact.email && (
-                  <a
-                    href={`mailto:${contact.email}`}
-                    className="flex items-center gap-2 text-sm text-zinc-400 hover:text-amber-700 transition-colors"
-                  >
-                    <Mail size={13} className="text-zinc-500 flex-shrink-0" />
-                    <span className="truncate">{contact.email}</span>
-                  </a>
-                )}
-                {contact.phone && (
-                  <a
-                    href={`tel:${contact.phone}`}
-                    className="flex items-center gap-2 text-sm text-zinc-400 hover:text-amber-700 transition-colors"
-                  >
-                    <Phone size={13} className="text-zinc-500 flex-shrink-0" />
-                    {contact.phone}
-                  </a>
+                {contact.description && (
+                  <p className="text-sm text-zinc-400">{contact.description}</p>
                 )}
               </div>
             ) : (
@@ -339,8 +322,8 @@ export default function ProductDetailPage() {
       <Modal isOpen={showEdit} onClose={() => setShowEdit(false)} title={t('productDetail.editTitle')}>
         <ProductForm
           product={product}
-          onSubmit={async (data, contact, imageFiles) => {
-            await updateMutation.mutateAsync({ data, contact, imageFiles })
+          onSubmit={async (data, imageFiles) => {
+            await updateMutation.mutateAsync({ data, imageFiles })
           }}
           onCancel={() => setShowEdit(false)}
           isLoading={updateMutation.isPending}

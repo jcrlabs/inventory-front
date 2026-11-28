@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useQuery } from '@tanstack/react-query'
-import { ImagePlus, X, UserRound } from 'lucide-react'
+import { ImagePlus, X } from 'lucide-react'
 import { categoriesApi } from '../../api/categories'
-import type { Product, CreateProductInput, UpsertContactInput, ProductStatus } from '../../types'
+import { contactOptionsApi } from '../../api/contactOptions'
+import type { Product, CreateProductInput, ProductStatus } from '../../types'
 
 interface ProductFormProps {
   product?: Product
-  onSubmit: (data: CreateProductInput, contact?: UpsertContactInput, imageFiles?: File[]) => Promise<void>
+  onSubmit: (data: CreateProductInput, imageFiles?: File[]) => Promise<void>
   onCancel?: () => void
   isLoading: boolean
 }
@@ -26,6 +27,10 @@ export default function ProductForm({ product, onSubmit, onCancel, isLoading }: 
   const { data: categoriesData } = useQuery({
     queryKey: ['categories'],
     queryFn: () => categoriesApi.list(),
+  })
+  const { data: contactOptionsData } = useQuery({
+    queryKey: ['contact-options'],
+    queryFn: () => contactOptionsApi.list(),
   })
 
   const [imageFiles, setImageFiles] = useState<File[]>([])
@@ -55,18 +60,10 @@ export default function ProductForm({ product, onSubmit, onCancel, isLoading }: 
       observations: '',
       price: 0,
       category_id: undefined,
+      contact_option_id: undefined,
       paid: false,
       status: 'en_progreso' as ProductStatus,
     },
-  })
-
-  const {
-    register: registerContact,
-    reset: resetContact,
-    formState: { errors: contactErrors },
-    getValues: getContactValues,
-  } = useForm<UpsertContactInput>({
-    defaultValues: { name: '', email: '', phone: '' },
   })
 
   useEffect(() => {
@@ -80,6 +77,7 @@ export default function ProductForm({ product, onSubmit, onCancel, isLoading }: 
         observations: product.observations ?? '',
         price: product.price,
         category_id: product.category_id ?? undefined,
+        contact_option_id: product.contact_option_id ?? undefined,
         paid: product.paid,
         status: (product.status as ProductStatus) ?? 'en_progreso',
       })
@@ -89,14 +87,8 @@ export default function ProductForm({ product, onSubmit, onCancel, isLoading }: 
       if (imgs.length === 0 && product.image_url) imgs.push({ url: product.image_url, isExisting: true })
       setImagePreviews(imgs)
       setImageFiles([])
-
-      if (product.contact) {
-        resetContact({ name: product.contact.name, email: product.contact.email ?? '', phone: product.contact.phone ?? '' })
-      } else {
-        resetContact({ name: '', email: '', phone: '' })
-      }
     }
-  }, [product, reset, resetContact])
+  }, [product, reset])
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files ?? [])
@@ -119,23 +111,20 @@ export default function ProductForm({ product, onSubmit, onCancel, isLoading }: 
   }
 
   const categories = categoriesData?.data ?? []
+  const contactOptions = contactOptionsData?.data ?? []
 
   const onFormSubmit = (data: CreateProductInput) => {
     const isEdit = !!product
     const cleaned: CreateProductInput = {
       ...data,
       category_id: data.category_id || undefined,
+      contact_option_id: data.contact_option_id || undefined,
       repair_reference: data.repair_reference || undefined,
       entry_date: isEdit ? (data.entry_date || null) : (data.entry_date || undefined),
       exit_date: isEdit ? (data.exit_date || null) : (data.exit_date || undefined),
       observations: data.observations || undefined,
     }
-    const contactData = getContactValues()
-    const hasContact = contactData.name.trim() !== ''
-    const contact: UpsertContactInput | undefined = hasContact
-      ? { name: contactData.name.trim(), email: contactData.email?.trim() || undefined, phone: contactData.phone?.trim() || undefined }
-      : undefined
-    return onSubmit(cleaned, contact, imageFiles.length > 0 ? imageFiles : undefined)
+    return onSubmit(cleaned, imageFiles.length > 0 ? imageFiles : undefined)
   }
 
   return (
@@ -247,6 +236,17 @@ export default function ProductForm({ product, onSubmit, onCancel, isLoading }: 
         </div>
       </div>
 
+      {/* ── Contacto ── */}
+      <div>
+        <label htmlFor="pf-contact" className={labelCls}>Contacto</label>
+        <select id="pf-contact" {...register('contact_option_id')} className={inputCls}>
+          <option value="">Sin contacto</option>
+          {contactOptions.map((opt) => (
+            <option key={opt.id} value={opt.id}>{opt.name}</option>
+          ))}
+        </select>
+      </div>
+
       {/* ── Categoría + Estado ── */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
@@ -328,63 +328,6 @@ export default function ProductForm({ product, onSubmit, onCancel, isLoading }: 
           onChange={handleFileChange}
           aria-hidden="true"
         />
-      </div>
-
-      {/* ── Contacto ── */}
-      <div
-        className="rounded-xl p-4 space-y-3"
-        style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.07)' }}
-      >
-        <div className="flex items-center gap-2 mb-1">
-          <UserRound size={15} className="text-zinc-500" />
-          <h3 className="text-xs font-semibold text-zinc-400 uppercase tracking-wider">Contacto</h3>
-          <span className="text-[11px] text-zinc-600">(opcional)</span>
-        </div>
-
-        <div>
-          <label htmlFor="pf-cname" className={labelCls}>Nombre del cliente</label>
-          <input
-            id="pf-cname"
-            {...registerContact('name', {
-              validate: (val) => {
-                if (getContactValues('email') || getContactValues('phone')) {
-                  if (!val.trim()) return 'El nombre es obligatorio si hay email o teléfono'
-                }
-                return true
-              },
-            })}
-            className={inputCls}
-            placeholder="Nombre del contacto"
-            aria-invalid={!!contactErrors.name}
-            aria-describedby={contactErrors.name ? 'pf-cname-err' : undefined}
-          />
-          {contactErrors.name && (
-            <p id="pf-cname-err" role="alert" className="mt-1.5 text-xs text-red-400">{contactErrors.name.message}</p>
-          )}
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label htmlFor="pf-cemail" className={labelCls}>Email</label>
-            <input
-              id="pf-cemail"
-              {...registerContact('email')}
-              type="email"
-              className={inputCls}
-              placeholder="contacto@ejemplo.com"
-            />
-          </div>
-          <div>
-            <label htmlFor="pf-cphone" className={labelCls}>Teléfono</label>
-            <input
-              id="pf-cphone"
-              {...registerContact('phone')}
-              type="tel"
-              className={inputCls}
-              placeholder="+34 600 000 000"
-            />
-          </div>
-        </div>
       </div>
 
       {/* ── Submit ── */}
