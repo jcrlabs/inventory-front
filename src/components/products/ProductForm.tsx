@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useQuery } from '@tanstack/react-query'
-import { ImagePlus, X } from 'lucide-react'
+import { ImagePlus, X, Mail, Phone } from 'lucide-react'
 import { categoriesApi } from '../../api/categories'
 import { contactOptionsApi } from '../../api/contactOptions'
 import type { Product, CreateProductInput, ProductStatus } from '../../types'
@@ -49,6 +49,7 @@ export default function ProductForm({ product, onSubmit, onCancel, isLoading }: 
     register,
     handleSubmit,
     reset,
+    watch,
     formState: { errors },
   } = useForm<CreateProductInput>({
     defaultValues: {
@@ -112,6 +113,8 @@ export default function ProductForm({ product, onSubmit, onCancel, isLoading }: 
 
   const categories = categoriesData?.data ?? []
   const contactOptions = contactOptionsData?.data ?? []
+  const selectedContactId = watch('contact_option_id')
+  const selectedContact = contactOptions.find((opt) => opt.id === selectedContactId)
 
   const onFormSubmit = (data: CreateProductInput) => {
     const isEdit = !!product
@@ -245,6 +248,22 @@ export default function ProductForm({ product, onSubmit, onCancel, isLoading }: 
             <option key={opt.id} value={opt.id}>{opt.name}</option>
           ))}
         </select>
+        {selectedContact && (selectedContact.email || selectedContact.phone) && (
+          <div className="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2">
+            {selectedContact.email && (
+              <div className="flex items-center gap-2 px-3 py-2 rounded-xl text-sm text-zinc-300 bg-zinc-900/60 border border-zinc-800 min-w-0">
+                <Mail size={13} className="text-zinc-500 flex-shrink-0" />
+                <span className="truncate">{selectedContact.email}</span>
+              </div>
+            )}
+            {selectedContact.phone && (
+              <div className="flex items-center gap-2 px-3 py-2 rounded-xl text-sm text-zinc-300 bg-zinc-900/60 border border-zinc-800">
+                <Phone size={13} className="text-zinc-500 flex-shrink-0" />
+                <span>{selectedContact.phone}</span>
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
       {/* ── Categoría + Estado ── */}
