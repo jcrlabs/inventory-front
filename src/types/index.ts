@@ -23,6 +23,8 @@ export interface ContactOption {
   id: string
   name: string
   description: string
+  email: string
+  phone: string
   created_at: string
   updated_at: string
 }
@@ -127,7 +129,12 @@ export interface CreateCategoryInput {
   description: string
 }
 
-export type CreateContactOptionInput = CreateCategoryInput
+export interface CreateContactOptionInput {
+  name: string
+  description: string
+  email: string
+  phone: string
+}
 
 export interface CreateUserInput {
   username: string

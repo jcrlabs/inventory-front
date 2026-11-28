@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { Plus, UserRound, Edit, Trash2, ChevronDown, ChevronRight, Package, Search, X } from 'lucide-react'
+import { Plus, UserRound, Mail, Phone, Edit, Trash2, ChevronDown, ChevronRight, Package, Search, X } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import toast from 'react-hot-toast'
@@ -28,7 +28,12 @@ function ContactOptionForm({
   isLoading: boolean
 }) {
   const { register, handleSubmit, formState: { errors } } = useForm<CreateContactOptionInput>({
-    defaultValues: { name: contact?.name ?? '', description: contact?.description ?? '' },
+    defaultValues: {
+      name: contact?.name ?? '',
+      description: contact?.description ?? '',
+      email: contact?.email ?? '',
+      phone: contact?.phone ?? '',
+    },
   })
 
   return (
@@ -55,6 +60,31 @@ function ContactOptionForm({
           className={`${inputClass} resize-none`}
           placeholder="Descripción del contacto"
         />
+      </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label htmlFor="contact-email" className="block text-sm font-medium text-zinc-300 mb-1.5">Email</label>
+          <input
+            id="contact-email"
+            type="email"
+            {...register('email', {
+              pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: 'Email no válido' },
+            })}
+            className={inputClass}
+            placeholder="contacto@ejemplo.com"
+          />
+          {errors.email && <p className="mt-1.5 text-xs text-red-500" role="alert">{errors.email.message}</p>}
+        </div>
+        <div>
+          <label htmlFor="contact-phone" className="block text-sm font-medium text-zinc-300 mb-1.5">Teléfono</label>
+          <input
+            id="contact-phone"
+            type="tel"
+            {...register('phone')}
+            className={inputClass}
+            placeholder="+34 600 000 000"
+          />
+        </div>
       </div>
       <div className="flex items-center justify-end gap-2">
         {onCancel && (
@@ -331,6 +361,12 @@ export default function ContactsPage() {
                     <h3 className="font-semibold text-zinc-200 text-sm">{contact.name}</h3>
                     {contact.description && (
                       <p className="text-xs text-zinc-500 truncate mt-0.5">{contact.description}</p>
+                    )}
+                    {(contact.email || contact.phone) && (
+                      <p className="text-xs text-zinc-500 mt-0.5 flex flex-wrap gap-x-3 gap-y-0.5">
+                        {contact.email && <span className="inline-flex items-center gap-1 min-w-0"><Mail size={11} className="flex-shrink-0" /><span className="truncate">{contact.email}</span></span>}
+                        {contact.phone && <span className="inline-flex items-center gap-1"><Phone size={11} />{contact.phone}</span>}
+                      </p>
                     )}
                   </div>
 

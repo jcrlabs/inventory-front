@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { ArrowLeft, Edit, Trash2, Package, UserRound, Clock, CheckCircle2, AlertCircle, Calendar, Tag } from 'lucide-react'
+import { ArrowLeft, Edit, Trash2, Package, Phone, Mail, UserRound, Clock, CheckCircle2, AlertCircle, Calendar, Tag } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { productsApi } from '../api/products'
 import ProductForm from '../components/products/ProductForm'
@@ -197,6 +197,24 @@ export default function ProductDetailPage() {
                 <p className="font-semibold text-zinc-100">{contact.name}</p>
                 {contact.description && (
                   <p className="text-sm text-zinc-400">{contact.description}</p>
+                )}
+                {contact.email && (
+                  <a
+                    href={`mailto:${contact.email}`}
+                    className="flex items-center gap-2 text-sm text-zinc-400 hover:text-amber-700 transition-colors pt-1.5"
+                  >
+                    <Mail size={13} className="text-zinc-500 flex-shrink-0" />
+                    <span className="truncate">{contact.email}</span>
+                  </a>
+                )}
+                {contact.phone && (
+                  <a
+                    href={`tel:${contact.phone}`}
+                    className="flex items-center gap-2 text-sm text-zinc-400 hover:text-amber-700 transition-colors pt-1"
+                  >
+                    <Phone size={13} className="text-zinc-500 flex-shrink-0" />
+                    {contact.phone}
+                  </a>
                 )}
               </div>
             ) : (
