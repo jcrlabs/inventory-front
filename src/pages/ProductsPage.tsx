@@ -388,6 +388,7 @@ export default function ProductsPage() {
                 <tr>
                   <th className="text-left px-4 py-3 font-semibold text-zinc-400 text-xs uppercase tracking-wide">{t('products.product')}</th>
                   <th className="text-left px-4 py-3 font-semibold text-zinc-400 text-xs uppercase tracking-wide">{t('products.category')}</th>
+                  <th className="text-left px-4 py-3 font-semibold text-zinc-400 text-xs uppercase tracking-wide">{t('products.contact')}</th>
                   <th className="text-left px-4 py-3 font-semibold text-zinc-400 text-xs uppercase tracking-wide">{t('products.entryDate')}</th>
                   <th className="text-left px-4 py-3 font-semibold text-zinc-400 text-xs uppercase tracking-wide">{t('products.exitDate')}</th>
                   <th className="text-right px-4 py-3 font-semibold text-zinc-400 text-xs uppercase tracking-wide">{t('products.price')}</th>
@@ -422,6 +423,7 @@ export default function ProductsPage() {
                       </div>
                     </td>
                     <td className="px-4 py-3 text-zinc-400 text-sm">{product.category?.name ?? '—'}</td>
+                    <td className="px-4 py-3 text-zinc-400 text-sm">{product.contact_option?.name ?? '—'}</td>
                     <td className="px-4 py-3 text-zinc-400 text-sm">
                       {product.entry_date ? new Date(product.entry_date).toLocaleDateString('es-ES') : '—'}
                     </td>

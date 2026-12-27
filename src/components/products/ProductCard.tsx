@@ -1,5 +1,5 @@
 import { useState, useRef, memo } from 'react'
-import { Edit, Trash2, ChevronLeft, ChevronRight, CheckCircle2, Clock, XCircle } from 'lucide-react'
+import { Edit, Trash2, ChevronLeft, ChevronRight, CheckCircle2, Clock, XCircle, UserRound } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import type { Product } from '../../types'
 import { usePermissions } from '../../hooks/usePermissions'
@@ -159,6 +159,13 @@ const ProductCard = memo(function ProductCard({ product, onEdit, onDelete }: Pro
 
         {product.category && (
           <p className="text-xs text-amber-600 font-medium mb-1.5">{product.category.name}</p>
+        )}
+
+        {product.contact_option && (
+          <p className="text-xs text-zinc-400 mb-1.5 flex items-center gap-1 min-w-0">
+            <UserRound size={11} className="text-zinc-500 flex-shrink-0" />
+            <span className="truncate">{product.contact_option.name}</span>
+          </p>
         )}
 
         {product.repair_description && (
